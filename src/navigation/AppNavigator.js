@@ -1,5 +1,6 @@
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import useTheme from '../theme/useTheme';
 
 import VisitedPlacesScreen from '../screens/VisitedPlacesScreen';
 import PlaceDetailsScreen from '../screens/PlaceDetailsScreen';
@@ -7,19 +8,35 @@ import PlaceDetailsScreen from '../screens/PlaceDetailsScreen';
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigator() {
+    const { theme } = useTheme();
+
+    const navTheme = {
+        ...DefaultTheme,
+        colors: {
+            ...DefaultTheme.colors,
+            background: theme.colors.bg,
+            card: theme.colors.surface,
+            text: theme.colors.text,
+            border: theme.colors.outline,
+            notification: theme.colors.error
+        }
+    };
+
     return (
-        <NavigationContainer>
-            <Stack.Navigator initialRouteName="VisitedPlacesScren">
+        <NavigationContainer theme={navTheme}>
+            <Stack.Navigator
+                initialRouteName="VisitedPlacesScren"
+            >
                 <Stack.Screen
-                 name="VisitedPlacesScren" 
-                 component={VisitedPlacesScreen} 
-                 options={{ title: 'Lugares Visitados' }}
-                 />
+                    name="VisitedPlacesScren"
+                    component={VisitedPlacesScreen}
+                    options={{ title: 'Lugares Visitados' }}
+                />
                 <Stack.Screen
-                 name="PlaceDetailsScreen" 
-                 component={PlaceDetailsScreen} 
-                 options={{ title: 'Detalhes do Lugar' }}
-                 />
+                    name="PlaceDetailsScreen"
+                    component={PlaceDetailsScreen}
+                    options={{ title: 'Detalhes do Lugar' }}
+                />
             </Stack.Navigator>
         </NavigationContainer>
     );
