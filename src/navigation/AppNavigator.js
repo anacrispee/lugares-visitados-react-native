@@ -9,9 +9,17 @@ const Stack = createNativeStackNavigator();
 export default function AppNavigator() {
     return (
         <NavigationContainer>
-            <Stack.Navigator initialRouteName="Lugares Visitados">
-                <Stack.Screen name="Lugares Visitados" component={VisitedPlacesScreen} />
-                <Stack.Screen name="Detalhes do Lugar" component={PlaceDetailsScreen} />
+            <Stack.Navigator initialRouteName="VisitedPlacesScren">
+                <Stack.Screen
+                 name="VisitedPlacesScren" 
+                 component={VisitedPlacesScreen} 
+                 options={{ title: 'Lugares Visitados' }}
+                 />
+                <Stack.Screen
+                 name="PlaceDetailsScreen" 
+                 component={PlaceDetailsScreen} 
+                 options={{ title: 'Detalhes do Lugar' }}
+                 />
             </Stack.Navigator>
         </NavigationContainer>
     );
