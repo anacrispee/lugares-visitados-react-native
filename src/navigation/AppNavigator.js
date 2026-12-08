@@ -20,12 +20,19 @@ export default function AppNavigator() {
             border: theme.colors.outline,
             notification: theme.colors.error
         }
-    };
+    };  
 
     return (
         <NavigationContainer theme={navTheme}>
             <Stack.Navigator
                 initialRouteName="VisitedPlacesScren"
+                screenOptions={{
+                    headerStyle: {
+                        backgroundColor: theme.colors.bg
+                    },
+                    headerTintColor: theme.colors.primary,
+
+                }}
             >
                 <Stack.Screen
                     name="VisitedPlacesScren"
