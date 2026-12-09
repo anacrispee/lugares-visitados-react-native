@@ -12,7 +12,8 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#FBF6EE',
-        alignItems: 'center',
-        justifyContent: 'center',
+        alignItems: 'stretch',
+        justifyContent: 'start',
+        padding: 16,
     },
 });

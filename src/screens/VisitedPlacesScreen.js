@@ -1,54 +1,78 @@
-import { useEffect } from 'react';
-import { Text, Button } from 'react-native';
+import { useEffect, useState } from 'react';
+import { FlatList, StyleSheet } from 'react-native';
 
 import BaseContainer from '../components/BaseContainer';
-
-import {
-  insertVisitedPlace,
-  getAllVisitedPlaces,
-} from '../database/placesRepository';
+import ScreenTitle from '../components/ScreenTitle';
+import VisitedPlaceCard from '../components/VisitedPlaceCard';
+import { getAllVisitedPlaces } from '../database/placesRepository';
+import useTheme from '../theme/useTheme';
 
 export default function VisitedPlacesScreen({ navigation }) {
+  const { theme } = useTheme();
+  const [places, setPlaces] = useState([]);
+
   useEffect(() => {
-    const testDatabase = async () => {
-      const testPlace = {
-        name: 'Praia do Rosa',
-        city: 'Imbituba',
-        state: 'SC',
-        country: 'Brasil',
-        image: 'praia_do_rosa.jpg',
-        date: '2023-06-15',
-        rating: 5,
-        ratingDescription: 'Lugar incrível!',
-      };
+    let isMounted = true;
 
+    const loadPlaces = async () => {
       try {
-        const existingPlaces = await getAllVisitedPlaces();
-        const alreadyInserted = existingPlaces.some(
-          (place) =>
-            place.name === testPlace.name &&
-            place.city === testPlace.city &&
-            place.date === testPlace.date
-        );
-
-        if (!alreadyInserted) {
-          await insertVisitedPlace(testPlace);
-        }
-
-        const places = await getAllVisitedPlaces();
-        console.log('Todos os lugares visitados:', places);
+        const visitedPlaces = await getAllVisitedPlaces();
+        if (isMounted) setPlaces(visitedPlaces);
       } catch (error) {
-        console.error('Erro ao testar o banco de dados:', error);
+        console.error('Não foi possível carregar os lugares visitados:', error);
       }
     };
 
-    testDatabase();
+    loadPlaces();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return (
+
     <BaseContainer>
-      <Text>Lugares Visitados</Text>
-      <Button title="Ir para Detalhes do Lugar" onPress={() => navigation.navigate('PlaceDetailsScreen')} />
+      <ScreenTitle value="Lugares Visitados" />
+      <FlatList
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.list}
+        data={places}
+        keyExtractor={(place) => String(place.id)}
+        numColumns={2}
+        renderItem={({ item: place }) => {
+          const description = [
+            [place.city, place.state].filter(Boolean).join(', '),
+            place.country,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+
+          return (
+            <VisitedPlaceCard
+              date={place.date}
+              description={description}
+              image={place.image}
+              onPress={() =>
+                navigation.navigate('PlaceDetailsScreen', { placeId: place.id })
+              }
+              rating={place.rating}
+              title={place.name}
+            />
+          );
+        }}
+        showsVerticalScrollIndicator={false}
+        style={{ backgroundColor: theme.colors.bg }}
+      />
     </BaseContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  list: {
+    paddingTop: 16,
+    paddingBottom: 16,
+  },
+  row: {
+    justifyContent: 'space-between',
+  },
+});

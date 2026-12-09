@@ -37,12 +37,18 @@ export default function AppNavigator() {
                 <Stack.Screen
                     name="VisitedPlacesScren"
                     component={VisitedPlacesScreen}
-                    options={{ title: 'Lugares Visitados' }}
+                    options={{ 
+                        title: 'MEU DIÁRIO DE VIAGENS',
+                        headerTitleStyle: {
+                            fontSize: 11,
+                            fontWeight: 'bold',
+                            fontFamily: 'sans-serif',
+                        }
+                     }}
                 />
                 <Stack.Screen
                     name="PlaceDetailsScreen"
                     component={PlaceDetailsScreen}
-                    options={{ title: 'Detalhes do Lugar' }}
                 />
             </Stack.Navigator>
         </NavigationContainer>
