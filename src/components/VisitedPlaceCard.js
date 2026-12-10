@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import PlaceImage from './PlaceImage';
 import useTheme from '../theme/useTheme';
-
-const PLACEHOLDER_IMAGE = require('../../assets/images/placeholders/visited-place-placeholder.png');
 
 export default function VisitedPlaceCard({
     image,
@@ -13,15 +11,6 @@ export default function VisitedPlaceCard({
     onPress,
 }) {
     const { theme } = useTheme();
-    const [failedImage, setFailedImage] = useState(null);
-    const providedImageSource =
-        typeof image === 'string'
-            ? image.trim()
-                ? { uri: image.trim() }
-                : PLACEHOLDER_IMAGE
-            : image ?? PLACEHOLDER_IMAGE;
-    const imageSource =
-        failedImage === image ? PLACEHOLDER_IMAGE : providedImageSource;
     const filledStars = Number.isFinite(rating)
         ? Math.max(0, Math.min(5, Math.round(rating)))
         : 0;
@@ -39,14 +28,11 @@ export default function VisitedPlaceCard({
                 },
             ]}
         >
-            {imageSource ? (
-                <Image
-                    onError={() => setFailedImage(image)}
-                    source={imageSource}
-                    style={styles.image}
-                    resizeMode="cover"
-                />
-            ) : null}
+            <PlaceImage
+                accessibilityLabel={title ? `Foto de ${title}` : 'Foto do lugar'}
+                image={image}
+                style={styles.image}
+            />
             <View style={styles.content}>
                 {title ? (
                     <Text

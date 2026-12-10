@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,9 +9,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
+import PlaceImage from '../components/PlaceImage';
 import useTheme from '../theme/useTheme';
-
-const PLACEHOLDER_IMAGE = require('../../assets/images/placeholders/visited-place-placeholder.png');
 
 function formatVisitDate(value) {
   if (!value) return 'Data não informada';
@@ -31,13 +29,8 @@ export default function VisitedPlaceDetailsScreen({ navigation, route }) {
   const { theme } = useTheme();
   const place = route.params?.place;
   const [menuVisible, setMenuVisible] = useState(false);
-  const [failedImage, setFailedImage] = useState(false);
   // TODO: buscar o registro pela API usando o placeId recebido pela rota.
 
-  const imageSource =
-    failedImage || !place?.image?.trim()
-      ? PLACEHOLDER_IMAGE
-      : { uri: place.image.trim() };
   const rating =
     place?.rating !== null && place?.rating !== undefined
       ? Math.max(0, Math.min(5, Math.round(Number(place.rating))))
@@ -92,11 +85,9 @@ export default function VisitedPlaceDetailsScreen({ navigation, route }) {
 
           {place ? (
             <>
-              <Image
+              <PlaceImage
                 accessibilityLabel={`Foto de ${place.name}`}
-                onError={() => setFailedImage(true)}
-                resizeMode="cover"
-                source={imageSource}
+                image={place.image}
                 style={styles.placeImage}
               />
               <View
