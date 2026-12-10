@@ -1,0 +1,447 @@
+import { useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+
+import AppAlert from '../components/AppAlert';
+import PrimaryButton from '../components/PrimaryButton';
+import useTheme from '../theme/useTheme';
+
+function FormField({
+  autoCapitalize,
+  error,
+  keyboardType,
+  label,
+  multiline = false,
+  onChangeText,
+  placeholder,
+  style,
+  value,
+}) {
+  const { theme } = useTheme();
+
+  return (
+    <View style={[styles.fieldContainer, style]}>
+      <View
+        style={[
+          styles.field,
+          multiline && styles.notesField,
+          {
+            borderColor: error ? theme.colors.error : theme.colors.outline,
+            borderWidth: error ? 2 : 1,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.fieldLabel,
+            { color: error ? theme.colors.error : theme.colors.muted },
+          ]}
+        >
+          {label}
+        </Text>
+        <TextInput
+          accessibilityHint={error}
+          accessibilityLabel={label}
+          autoCapitalize={autoCapitalize}
+          keyboardType={keyboardType}
+          multiline={multiline}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={theme.colors.muted}
+          style={[
+            styles.fieldInput,
+            multiline && styles.notesInput,
+            { color: theme.colors.text },
+          ]}
+          value={value}
+        />
+      </View>
+      {error ? (
+        <Text style={[styles.fieldError, { color: theme.colors.error }]}>
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function getDateValidationError(value) {
+  if (!value.trim()) return null;
+
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
+  if (!match) return 'Use uma data válida.';
+
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12) return 'Use uma data válida.';
+
+  const lastDayOfMonth = new Date(year, month, 0).getDate();
+  return day < 1 || day > lastDayOfMonth ? 'Use uma data válida.' : null;
+}
+
+export default function AddVisitedPlaceScreen({ navigation }) {
+  const { theme } = useTheme();
+  const [name, setName] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [country, setCountry] = useState('');
+  const [date, setDate] = useState('');
+  const [rating, setRating] = useState(0);
+  const [notes, setNotes] = useState('');
+  const [alert, setAlert] = useState(null);
+  const [showValidationErrors, setShowValidationErrors] = useState(false);
+
+  const nameError =
+    showValidationErrors && !name.trim()
+      ? 'Informe o nome do lugar.'
+      : null;
+  const dateError = showValidationErrors ? getDateValidationError(date) : null;
+  const hasValidationErrors = Boolean(nameError || dateError);
+
+  const handleSave = () => {
+    setShowValidationErrors(true);
+    if (!name.trim() || getDateValidationError(date)) return;
+
+    // TODO: enviar os dados preenchidos para a API.
+    setAlert({
+      title: 'Salvamento indisponível',
+      message: 'A integração com a API será adicionada posteriormente.',
+    });
+  };
+
+  return (
+    <SafeAreaView
+      edges={['top', 'bottom']}
+      style={[styles.safeArea, { backgroundColor: theme.colors.bg }]}
+    >
+      <StatusBar style="dark" />
+      <View style={styles.screen}>
+        <View style={styles.topBar}>
+          <Pressable
+            accessibilityLabel="Voltar"
+            accessibilityRole="button"
+            hitSlop={12}
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+          >
+            <Text style={[styles.backIcon, { color: theme.colors.primary }]}>
+              ‹
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => navigation.goBack()}
+            style={styles.cancelButton}
+          >
+            <Text style={[styles.cancelText, { color: theme.colors.primary }]}>
+              Cancelar
+            </Text>
+          </Pressable>
+        </View>
+
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={[styles.title, { color: theme.colors.text }]}>
+            Novo lugar
+          </Text>
+
+          <View style={styles.photosRow}>
+            <Pressable
+              accessibilityLabel="Adicionar fotos"
+              accessibilityRole="button"
+              onPress={() =>
+                setAlert({
+                  title: 'Fotos',
+                  message: 'A seleção de fotos será adicionada posteriormente.',
+                })
+              }
+              style={[
+                styles.photosButton,
+                { borderColor: theme.colors.outline },
+              ]}
+            >
+              <Text style={[styles.photoIcon, { color: theme.colors.primary }]}>
+                ▧
+              </Text>
+              <Text style={[styles.photosLabel, { color: theme.colors.primary }]}>
+                Fotos
+              </Text>
+            </Pressable>
+            <View style={styles.photosDescription}>
+              <Text style={[styles.photosTitle, { color: theme.colors.text }]}>
+                Adicione suas fotos
+              </Text>
+              <Text style={[styles.photosHint, { color: theme.colors.muted }]}>
+                Até 10 fotos · opcional
+              </Text>
+            </View>
+          </View>
+
+          <FormField
+            autoCapitalize="words"
+            error={nameError}
+            label="Nome *"
+            onChangeText={setName}
+            placeholder="Ex.: Lençóis Maranhenses"
+            value={name}
+          />
+
+          <View style={styles.fieldsRow}>
+            <FormField
+              autoCapitalize="words"
+              error={null}
+              label="Cidade"
+              onChangeText={setCity}
+              placeholder="Ex.: Barreirinhas"
+              style={styles.halfField}
+              value={city}
+            />
+            <FormField
+              autoCapitalize="words"
+              error={null}
+              label="Estado"
+              onChangeText={setState}
+              placeholder="Ex.: Maranhão"
+              style={styles.halfField}
+              value={state}
+            />
+          </View>
+
+          <FormField
+            autoCapitalize="words"
+            error={null}
+            label="País"
+            onChangeText={setCountry}
+            placeholder="Ex.: Brasil"
+            value={country}
+          />
+          <FormField
+            error={dateError}
+            label="Data"
+            keyboardType="numbers-and-punctuation"
+            onChangeText={setDate}
+            placeholder="dd/mm/aaaa"
+            value={date}
+          />
+
+          <View style={styles.ratingSection}>
+            <Text style={[styles.ratingLabel, { color: theme.colors.muted }]}>
+              Sua avaliação
+            </Text>
+            <View style={styles.stars}>
+              {Array.from({ length: 5 }, (_, index) => {
+                const selected = index < rating;
+                return (
+                  <Pressable
+                    accessibilityLabel={`${index + 1} ${
+                      index === 0 ? 'estrela' : 'estrelas'
+                    }`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    key={index}
+                    onPress={() => setRating(index + 1)}
+                    style={styles.starButton}
+                  >
+                    <Text
+                      style={[
+                        styles.star,
+                        {
+                          color: selected
+                            ? theme.colors.amber
+                            : theme.colors.muted,
+                        },
+                      ]}
+                    >
+                      {selected ? '★' : '☆'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <FormField
+            label="Notas"
+            multiline
+            onChangeText={setNotes}
+            placeholder="O que tornou esse lugar especial?"
+            value={notes}
+          />
+
+          <PrimaryButton
+            onPress={handleSave}
+            style={styles.saveButton}
+            title="Salvar"
+          />
+          {hasValidationErrors ? (
+            <Text style={[styles.formError, { color: theme.colors.error }]}>
+              Revise os campos destacados para continuar.
+            </Text>
+          ) : null}
+        </ScrollView>
+      </View>
+
+      <AppAlert
+        message={alert?.message ?? ''}
+        onClose={() => setAlert(null)}
+        title={alert?.title ?? ''}
+        visible={Boolean(alert)}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
+  screen: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  topBar: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    height: 44,
+    justifyContent: 'space-between',
+  },
+  backButton: {
+    alignItems: 'center',
+    height: 44,
+    justifyContent: 'center',
+    width: 40,
+  },
+  backIcon: {
+    fontSize: 36,
+    fontWeight: '300',
+    lineHeight: 40,
+  },
+  cancelButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 4,
+  },
+  cancelText: {
+    fontSize: 14,
+  },
+  content: {
+    paddingBottom: 16,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '700',
+    marginBottom: 24,
+    marginTop: 8,
+  },
+  photosRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    marginBottom: 12,
+  },
+  photosButton: {
+    alignItems: 'center',
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 80,
+    justifyContent: 'center',
+    width: 88,
+  },
+  photoIcon: {
+    fontSize: 26,
+    lineHeight: 30,
+  },
+  photosLabel: {
+    fontSize: 12,
+  },
+  photosDescription: {
+    marginLeft: 12,
+  },
+  photosTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  photosHint: {
+    fontSize: 12,
+  },
+  field: {
+    borderRadius: 4,
+    height: 56,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+  },
+  fieldContainer: {
+    marginBottom: 12,
+  },
+  fieldLabel: {
+    fontSize: 11,
+    marginBottom: 2,
+  },
+  fieldInput: {
+    fontSize: 14,
+    minHeight: 20,
+    padding: 0,
+  },
+  fieldError: {
+    fontSize: 12,
+    marginTop: 4,
+  },
+  fieldsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  halfField: {
+    flex: 1,
+  },
+  ratingSection: {
+    marginBottom: 12,
+  },
+  ratingLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  stars: {
+    flexDirection: 'row',
+  },
+  starButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
+    minHeight: 32,
+    minWidth: 34,
+  },
+  star: {
+    fontSize: 30,
+    lineHeight: 34,
+  },
+  notesField: {
+    height: 72,
+    justifyContent: 'flex-start',
+    paddingTop: 8,
+  },
+  notesInput: {
+    flex: 1,
+    textAlignVertical: 'top',
+  },
+  saveButton: {
+    marginTop: 0,
+  },
+  formError: {
+    fontSize: 12,
+    marginTop: 10,
+  },
+});

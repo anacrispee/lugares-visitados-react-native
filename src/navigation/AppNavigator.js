@@ -4,6 +4,7 @@ import useTheme from '../theme/useTheme';
 
 import VisitedPlacesScreen from '../screens/VisitedPlacesScreen';
 import VisitedPlaceDetailsScreen from '../screens/VisitedPlaceDetailsScreen';
+import AddVisitedPlaceScreen from '../screens/AddVisitedPlaceScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -49,6 +50,11 @@ export default function AppNavigator() {
                 <Stack.Screen
                     name="VisitedPlaceDetailsScreen"
                     component={VisitedPlaceDetailsScreen}
+                    options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                    name="AddVisitedPlaceScreen"
+                    component={AddVisitedPlaceScreen}
                     options={{ headerShown: false }}
                 />
             </Stack.Navigator>

@@ -1,5 +1,6 @@
 const palette = {
     primary: '#B54F2F',
+    primaryContainer: '#FBD8CF',
     container: '#FBF6EE',
     secondary: '#2F6F6B',
     amber: '#E8A53A',
@@ -13,6 +14,7 @@ const palette = {
 
 export const lightColors = {
     primary: palette.primary,
+    primaryContainer: palette.primaryContainer,
     container: palette.container,
     secondary: palette.secondary,
     amber: palette.amber,
