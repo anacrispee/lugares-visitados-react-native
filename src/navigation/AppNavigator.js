@@ -3,7 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import useTheme from '../theme/useTheme';
 
 import VisitedPlacesScreen from '../screens/VisitedPlacesScreen';
-import PlaceDetailsScreen from '../screens/PlaceDetailsScreen';
+import VisitedPlaceDetailsScreen from '../screens/VisitedPlaceDetailsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -25,7 +25,7 @@ export default function AppNavigator() {
     return (
         <NavigationContainer theme={navTheme}>
             <Stack.Navigator
-                initialRouteName="VisitedPlacesScren"
+                initialRouteName="VisitedPlacesScreen"
                 screenOptions={{
                     headerStyle: {
                         backgroundColor: theme.colors.bg
@@ -35,7 +35,7 @@ export default function AppNavigator() {
                 }}
             >
                 <Stack.Screen
-                    name="VisitedPlacesScren"
+                    name="VisitedPlacesScreen"
                     component={VisitedPlacesScreen}
                     options={{ 
                         title: 'MEU DIÁRIO DE VIAGENS',
@@ -47,8 +47,9 @@ export default function AppNavigator() {
                      }}
                 />
                 <Stack.Screen
-                    name="PlaceDetailsScreen"
-                    component={PlaceDetailsScreen}
+                    name="VisitedPlaceDetailsScreen"
+                    component={VisitedPlaceDetailsScreen}
+                    options={{ headerShown: false }}
                 />
             </Stack.Navigator>
         </NavigationContainer>

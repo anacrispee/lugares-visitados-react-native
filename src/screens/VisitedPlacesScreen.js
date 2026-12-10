@@ -1,33 +1,23 @@
 import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 
 import BaseContainer from '../components/BaseContainer';
 import ScreenTitle from '../components/ScreenTitle';
 import VisitedPlaceCard from '../components/VisitedPlaceCard';
-import { getAllVisitedPlaces } from '../database/placesRepository';
 import useTheme from '../theme/useTheme';
+
+import { getVisitedPlaces } from '../service/places.services';
 
 export default function VisitedPlacesScreen({ navigation }) {
   const { theme } = useTheme();
-  const [places, setPlaces] = useState([]);
+  const [places, setPlaces] = useState(null)
 
   useEffect(() => {
-    let isMounted = true;
 
-    const loadPlaces = async () => {
-      try {
-        const visitedPlaces = await getAllVisitedPlaces();
-        if (isMounted) setPlaces(visitedPlaces);
-      } catch (error) {
-        console.error('Não foi possível carregar os lugares visitados:', error);
-      }
-    };
-
-    loadPlaces();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    getVisitedPlaces().then(dados => {
+      setPlaces(dados)
+    })
+  })
 
   return (
 
@@ -39,6 +29,11 @@ export default function VisitedPlacesScreen({ navigation }) {
         data={places}
         keyExtractor={(place) => String(place.id)}
         numColumns={2}
+        ListEmptyComponent={
+          <Text style={[styles.emptyMessage, { color: theme.colors.muted }]}>
+            Seus lugares visitados aparecerão aqui.
+          </Text>
+        }
         renderItem={({ item: place }) => {
           const description = [
             [place.city, place.state].filter(Boolean).join(', '),
@@ -53,7 +48,10 @@ export default function VisitedPlacesScreen({ navigation }) {
               description={description}
               image={place.image}
               onPress={() =>
-                navigation.navigate('PlaceDetailsScreen', { placeId: place.id })
+                navigation.navigate('VisitedPlaceDetailsScreen', {
+                  placeId: place.id,
+                  place,
+                })
               }
               rating={place.rating}
               title={place.name}
@@ -74,5 +72,10 @@ const styles = StyleSheet.create({
   },
   row: {
     justifyContent: 'space-between',
+  },
+  emptyMessage: {
+    fontSize: 14,
+    paddingVertical: 24,
+    textAlign: 'center',
   },
 });
