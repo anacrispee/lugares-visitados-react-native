@@ -1,11 +1,11 @@
-import AppNavigator from './src/navigation/AppNavigator';
+import AuthNavigator from './src/navigation/AuthNavigator';
 
 import { ThemeProvider } from './src/theme/ThemeProvider';
 
 export default function App() {
   return (
     <ThemeProvider>
-      <AppNavigator />
+      <AuthNavigator />
     </ThemeProvider>
   );
 }
