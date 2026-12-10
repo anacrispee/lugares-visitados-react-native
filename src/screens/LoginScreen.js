@@ -7,7 +7,11 @@ import SecondaryButton from '../components/SecondaryButton';
 import ScreenTitle from '../components/ScreenTitle';
 import { spacing } from '../theme/spacing';
 
+import { useUser } from '../contexts/UserContext';
+
 export default function LoginScreen({ navigation }) {
+
+    const { setIsLoggedIn } = useUser();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -40,7 +44,7 @@ export default function LoginScreen({ navigation }) {
                 <PrimaryButton
                     title="Entrar"
                     onPress={() => {
-                        // Aqui você pode adicionar a lógica de autenticação
+                        //todo
                     }}
                 />
                 <SecondaryButton
