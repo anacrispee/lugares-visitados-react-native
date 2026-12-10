@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import BaseContainer from '../components/BaseContainer';
 import Input, { getValidationError } from '../components/Input';
+import AppAlert from '../components/AppAlert';
 import PrimaryButton from '../components/PrimaryButton';
 import SecondaryButton from '../components/SecondaryButton';
 import ScreenTitle from '../components/ScreenTitle';
@@ -15,26 +16,17 @@ export default function RegisterScreen({ navigation }) {
     const [password, setPassword] = useState('');
     const [name, setName] = useState('');
     const [showValidationErrors, setShowValidationErrors] = useState(false);
-
-    const showAlert = (title, message) => {
-        if (Platform.OS === 'web') {
-            globalThis.alert(`${title}\n\n${message}`);
-            return;
-        }
-
-        Alert.alert(title, message, [
-            {
-                text: 'OK',
-                onPress: () => {
-                    navigation.goBack();
-                }
-            }
-        ]);
-    };
+    const [alert, setAlert] = useState(null);
+    const isRegisterDisabled =
+        !name.trim() ||
+        !email.trim() ||
+        !password.trim() ||
+        Boolean(getValidationError('name', name)) ||
+        Boolean(getValidationError('email', email));
 
     const handleRegister = () => {
         setShowValidationErrors(true);
-        if (getValidationError('name', name) || getValidationError('email', email)) {
+        if (isRegisterDisabled) {
             return;
         }
 
@@ -44,12 +36,25 @@ export default function RegisterScreen({ navigation }) {
             password: password
         }).then( res => {
             if (res) {
-                showAlert('Sucesso', 'Conta criada com sucesso!');
+                setAlert({
+                    title: 'Sucesso',
+                    message: 'Conta criada com sucesso!',
+                    onClose: () => navigation.goBack(),
+                });
             } else {
-                showAlert('Erro', 'Não foi possível criar a conta. Tente novamente.');
+                setAlert({
+                    title: 'Erro',
+                    message: 'Não foi possível criar a conta. Tente novamente.',
+                });
             }
         });
     }
+
+    const closeAlert = () => {
+        const onClose = alert?.onClose;
+        setAlert(null);
+        onClose?.();
+    };
 
     return (
         <BaseContainer>
@@ -89,6 +94,7 @@ export default function RegisterScreen({ navigation }) {
             />
             <View style={{ gap: spacing.sm }}>
                 <PrimaryButton
+                    disabled={isRegisterDisabled}
                     title="Registrar"
                     onPress={() => {
                         handleRegister();
@@ -101,6 +107,13 @@ export default function RegisterScreen({ navigation }) {
                     }}
                 />
             </View>
+            <AppAlert
+                buttonLabel="OK"
+                message={alert?.message ?? ''}
+                onClose={closeAlert}
+                title={alert?.title ?? ''}
+                visible={Boolean(alert)}
+            />
         </BaseContainer>
     );
 }
