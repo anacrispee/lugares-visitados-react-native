@@ -27,6 +27,7 @@ export default function LoginScreen({ navigation }) {
                 placeholder="seu@email.com"
                 returnKeyType="next"
                 textContentType="emailAddress"
+                type="email"
                 value={email}
                 onChangeText={setEmail}
             />
@@ -35,8 +36,8 @@ export default function LoginScreen({ navigation }) {
                 label="Senha"
                 placeholder="Digite sua senha"
                 returnKeyType="done"
-                secureTextEntry
                 textContentType="password"
+                type="password"
                 value={password}
                 onChangeText={setPassword}
             />
