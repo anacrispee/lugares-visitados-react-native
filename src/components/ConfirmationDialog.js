@@ -6,6 +6,7 @@ import useTheme from '../theme/useTheme';
 export default function ConfirmationDialog({
     cancelLabel = 'Cancelar',
     confirmLabel = 'Confirmar',
+    confirmDisabled = false,
     destructive = false,
     message,
     onCancel,
@@ -39,6 +40,8 @@ export default function ConfirmationDialog({
                     <View style={styles.actions}>
                         <Pressable
                             accessibilityRole="button"
+                            accessibilityState={{ disabled: confirmDisabled }}
+                            disabled={confirmDisabled}
                             onPress={onConfirm}
                             style={({ pressed }) => [
                                 styles.confirmButton,
@@ -46,7 +49,7 @@ export default function ConfirmationDialog({
                                     backgroundColor: destructive
                                         ? theme.colors.error
                                         : theme.colors.primary,
-                                    opacity: pressed ? 0.8 : 1,
+                                    opacity: confirmDisabled ? 0.6 : pressed ? 0.8 : 1,
                                 },
                             ]}
                         >

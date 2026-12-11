@@ -9,9 +9,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
+import AppAlert from '../components/AppAlert';
 import ConfirmationDialog from '../components/ConfirmationDialog';
 import PlaceImage from '../components/PlaceImage';
 import useTheme from '../theme/useTheme';
+import { deleteVisitedPlace } from '../service/places.services';
 
 function formatVisitDate(value) {
   if (!value) return 'Data não informada';
@@ -31,15 +33,35 @@ export default function VisitedPlaceDetailsScreen({ navigation, route }) {
   const place = route.params?.place;
   const [menuVisible, setMenuVisible] = useState(false);
   const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
-  const [feedbackMessage, setFeedbackMessage] = useState(
-    'Lugar salvo no seu diário'
-  );
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [alert, setAlert] = useState(null);
   // TODO: buscar o registro pela API usando o placeId recebido pela rota.
 
-  const handleConfirmDelete = () => {
-    setDeleteDialogVisible(false);
-    // TODO: excluir o lugar pela API e retornar à listagem.
-    setFeedbackMessage('A exclusão será conectada à API posteriormente.');
+  const handleConfirmDelete = async () => {
+    if (place?.id == null) {
+      setDeleteDialogVisible(false);
+      setAlert({
+        title: 'Registro indisponível',
+        message: 'Não foi possível identificar este lugar para excluí-lo.',
+      });
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      await deleteVisitedPlace(place.id);
+      setDeleteDialogVisible(false);
+      setIsDeleting(false);
+      navigation.goBack();
+    } catch (error) {
+      console.error('Não foi possível excluir o lugar visitado:', error);
+      setDeleteDialogVisible(false);
+      setIsDeleting(false);
+      setAlert({
+        title: 'Erro ao excluir',
+        message: 'Não foi possível excluir este lugar. Tente novamente.',
+      });
+    }
   };
 
   const rating =
@@ -194,7 +216,7 @@ export default function VisitedPlaceDetailsScreen({ navigation, route }) {
           style={[styles.savedMessage, { backgroundColor: theme.colors.text }]}
         >
           <Text style={[styles.savedMessageText, { color: theme.colors.surface }]}>
-            {feedbackMessage}
+            Lugar salvo no seu diário
           </Text>
         </View>
 
@@ -219,7 +241,10 @@ export default function VisitedPlaceDetailsScreen({ navigation, route }) {
                 accessibilityRole="menuitem"
                 onPress={() => {
                   setMenuVisible(false);
-                  navigation.navigate('AddVisitedPlaceScreen', { place });
+                  navigation.navigate('AddVisitedPlaceScreen', {
+                    place,
+                    detailsRouteKey: route.key,
+                  });
                 }}
                 style={styles.menuItem}
               >
@@ -246,13 +271,20 @@ export default function VisitedPlaceDetailsScreen({ navigation, route }) {
 
       <ConfirmationDialog
         cancelLabel="Cancelar"
-        confirmLabel="Excluir"
+        confirmLabel={isDeleting ? 'Excluindo...' : 'Excluir'}
+        confirmDisabled={isDeleting}
         destructive
         message={`“${place?.name ?? 'Este lugar'}” e suas fotos serão removidos do diário. Esta ação não pode ser desfeita.`}
         onCancel={() => setDeleteDialogVisible(false)}
         onConfirm={handleConfirmDelete}
         title="Excluir este lugar?"
         visible={deleteDialogVisible}
+      />
+      <AppAlert
+        message={alert?.message ?? ''}
+        onClose={() => setAlert(null)}
+        title={alert?.title ?? ''}
+        visible={Boolean(alert)}
       />
     </SafeAreaView>
   );

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CommonActions } from '@react-navigation/native';
 import {
   Pressable,
   ScrollView,
@@ -15,6 +16,11 @@ import PlaceImage from '../components/PlaceImage';
 import PrimaryButton from '../components/PrimaryButton';
 import useTheme from '../theme/useTheme';
 
+import {
+  insertVisitedPlace,
+  updateVisitedPlace,
+} from '../service/places.services';
+
 function formatDateForInput(value) {
   const text = String(value ?? '').trim();
   if (!text) return '';
@@ -22,6 +28,11 @@ function formatDateForInput(value) {
 
   const isoDate = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
   return isoDate ? `${isoDate[3]}/${isoDate[2]}/${isoDate[1]}` : text;
+}
+
+function formatDateForApi(value) {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : value.trim();
 }
 
 function FormField({
@@ -116,6 +127,7 @@ export default function AddVisitedPlaceScreen({ navigation, route }) {
   const [notes, setNotes] = useState(place?.ratingDescription ?? '');
   const [alert, setAlert] = useState(null);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const nameError =
     showValidationErrors && !name.trim()
@@ -124,17 +136,49 @@ export default function AddVisitedPlaceScreen({ navigation, route }) {
   const dateError = showValidationErrors ? getDateValidationError(date) : null;
   const hasValidationErrors = Boolean(nameError || dateError);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setShowValidationErrors(true);
-    if (!name.trim() || getDateValidationError(date)) return;
+    if (isSaving || !name.trim() || getDateValidationError(date)) return;
 
-    // TODO: enviar os dados preenchidos para a API.
-    setAlert({
-      title: isEditing ? 'Edição indisponível' : 'Salvamento indisponível',
-      message: isEditing
-        ? 'A atualização pela API será adicionada posteriormente.'
-        : 'A integração com a API será adicionada posteriormente.',
-    });
+    const placeData = {
+      name: name.trim(),
+      city: city.trim(),
+      state: state.trim(),
+      country: country.trim(),
+      date: formatDateForApi(date),
+      image: place?.image ?? null,
+      rating,
+      ratingDescription: notes.trim(),
+    };
+
+    setIsSaving(true);
+    try {
+      const savedPlace = isEditing
+        ? await updateVisitedPlace({ id: place.id, ...placeData })
+        : await insertVisitedPlace(placeData);
+
+      if (isEditing && route.params?.detailsRouteKey) {
+        const updatedPlace = {
+          ...place,
+          ...placeData,
+          ...(savedPlace && typeof savedPlace === 'object' ? savedPlace : {}),
+        };
+        navigation.dispatch({
+          ...CommonActions.setParams({ place: updatedPlace }),
+          source: route.params.detailsRouteKey,
+        });
+      }
+
+      navigation.goBack();
+    } catch (error) {
+      console.error('Não foi possível salvar o lugar visitado:', error);
+      setAlert({
+        title: 'Erro ao salvar',
+        message: 'Não foi possível salvar este lugar. Tente novamente.',
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -178,7 +222,7 @@ export default function AddVisitedPlaceScreen({ navigation, route }) {
 
           <View style={styles.photosRow}>
             <Pressable
-              accessibilityLabel="Adicionar fotos"
+              accessibilityLabel={place?.image ? 'Alterar foto' : 'Adicionar fotos'}
               accessibilityRole="button"
               onPress={() =>
                 setAlert({
@@ -272,9 +316,8 @@ export default function AddVisitedPlaceScreen({ navigation, route }) {
                 const selected = index < rating;
                 return (
                   <Pressable
-                    accessibilityLabel={`${index + 1} ${
-                      index === 0 ? 'estrela' : 'estrelas'
-                    }`}
+                    accessibilityLabel={`${index + 1} ${index === 0 ? 'estrela' : 'estrelas'
+                      }`}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
                     key={index}
@@ -308,9 +351,16 @@ export default function AddVisitedPlaceScreen({ navigation, route }) {
           />
 
           <PrimaryButton
+            disabled={isSaving}
             onPress={handleSave}
             style={styles.saveButton}
-            title={isEditing ? 'Salvar alterações' : 'Salvar'}
+            title={
+              isSaving
+                ? 'Salvando...'
+                : isEditing
+                  ? 'Salvar alterações'
+                  : 'Salvar'
+            }
           />
           {hasValidationErrors ? (
             <Text style={[styles.formError, { color: theme.colors.error }]}>

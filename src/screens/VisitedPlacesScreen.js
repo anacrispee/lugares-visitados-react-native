@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
+import AppAlert from '../components/AppAlert';
 import BaseContainer from '../components/BaseContainer';
 import ScreenTitle from '../components/ScreenTitle';
 import VisitedPlaceCard from '../components/VisitedPlaceCard';
@@ -10,14 +12,37 @@ import { getVisitedPlaces } from '../service/places.services';
 
 export default function VisitedPlacesScreen({ navigation }) {
   const { theme } = useTheme();
-  const [places, setPlaces] = useState(null)
+  const [places, setPlaces] = useState([]);
+  const [alert, setAlert] = useState(null);
 
-  useEffect(() => {
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
 
-    getVisitedPlaces().then(dados => {
-      setPlaces(dados)
-    })
-  }, []);
+      const loadPlaces = async () => {
+        try {
+          const visitedPlaces = await getVisitedPlaces();
+          if (!Array.isArray(visitedPlaces)) {
+            throw new Error('A API retornou uma lista inválida de lugares.');
+          }
+          if (isActive) setPlaces(visitedPlaces);
+        } catch (error) {
+          console.error('Não foi possível carregar os lugares visitados:', error);
+          if (isActive) {
+            setAlert({
+              title: 'Erro ao carregar',
+              message: 'Não foi possível carregar seus lugares. Tente novamente.',
+            });
+          }
+        }
+      };
+
+      loadPlaces();
+      return () => {
+        isActive = false;
+      };
+    }, [])
+  );
 
   return (
 
@@ -78,6 +103,12 @@ export default function VisitedPlacesScreen({ navigation }) {
           +
         </Text>
       </Pressable>
+      <AppAlert
+        message={alert?.message ?? ''}
+        onClose={() => setAlert(null)}
+        title={alert?.title ?? ''}
+        visible={Boolean(alert)}
+      />
     </BaseContainer>
   );
 }

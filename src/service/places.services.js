@@ -1,71 +1,25 @@
 import API from './webapi.services';
 import { BASE_URL } from './urls';
 
-export const getVisitedPlaces = async (param) => {
-    try {
-        return await API.get(`${BASE_URL}/visited-places`).then(
-            response => {
-                return response.data;
-            },
-            error => {
-                console.log(error);
-                return null;
-            }
-        );
-    } catch (error) {
-        console.log(error);
-        return error;
-    }
-}
+const VISITED_PLACES_URL = `${BASE_URL}/visited-places`;
 
-export const insertVisitedPlace = async (param) => {
-    try {
-        return await API.post(`${BASE_URL}/visited-places`, param).then(
-            response => {
-                return response.data;
-            },
-            error => {
-                console.log(error);
-                return null;
-            }
-        );
-    } catch (error) {
-        console.log(error);
-        return error;
-    }
-}
+export const getVisitedPlaces = async () => {
+    const response = await API.get(VISITED_PLACES_URL);
+    return response.data;
+};
 
-export const updateVisitedPlace = async (param) => {
-    try {
-        return await API.patch(`${BASE_URL}/visited-places/${param.id}`, put).then(
-            response => {
-                return response.data;
-            },
-            error => {
-                console.log(error);
-                return null;
-            }
-        );
-    } catch (error) {
-        console.log(error);
-        return error;
-    }
-}
+export const insertVisitedPlace = async (place) => {
+    const response = await API.post(VISITED_PLACES_URL, place);
+    return response.data;
+};
 
+export const updateVisitedPlace = async (place) => {
+    const { id, ...placeData } = place;
+    const response = await API.patch(`${VISITED_PLACES_URL}/${id}`, placeData);
+    return response.data;
+};
 
-export const deleteVisitedPlace = async (param) => {
-    try {
-        return await API.delete(`${BASE_URL}/visited-places/${id}`, param).then(
-            response => {
-                return response.data;
-            },
-            error => {
-                console.log(error);
-                return null;
-            }
-        );
-    } catch (error) {
-        console.log(error);
-        return error;
-    }
-}
+export const deleteVisitedPlace = async (id) => {
+    const response = await API.delete(`${VISITED_PLACES_URL}/${id}`);
+    return response.data;
+};
