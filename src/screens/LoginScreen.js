@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import BaseContainer from '../components/BaseContainer';
 import Input, { getValidationError } from '../components/Input';
 import AppAlert from '../components/AppAlert';
@@ -37,7 +38,7 @@ export default function LoginScreen({ navigation }) {
         }).then(res => {
             if (res?.user) {
                 setIsLoggedIn(true);
-                setName(res.user.name ?? '');
+                AsyncStorage.setItem('@TOKEN_KEY', res.accessToken).then();
             } else {
                 setAlert({
                     title: 'Erro',

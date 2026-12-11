@@ -1,7 +1,7 @@
 import API from './webapi.services';
 import { BASE_URL } from './urls';
 
-const VISITED_PLACES_URL = `${BASE_URL}/visited-places`;
+const VISITED_PLACES_URL = `${BASE_URL}/660/visited-places`;
 
 export const getVisitedPlaces = async () => {
     const response = await API.get(VISITED_PLACES_URL);
