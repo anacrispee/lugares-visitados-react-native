@@ -11,8 +11,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 import AppAlert from '../components/AppAlert';
+import PlaceImage from '../components/PlaceImage';
 import PrimaryButton from '../components/PrimaryButton';
 import useTheme from '../theme/useTheme';
+
+function formatDateForInput(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(text)) return text;
+
+  const isoDate = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+  return isoDate ? `${isoDate[3]}/${isoDate[2]}/${isoDate[1]}` : text;
+}
 
 function FormField({
   autoCapitalize,
@@ -88,15 +98,22 @@ function getDateValidationError(value) {
   return day < 1 || day > lastDayOfMonth ? 'Use uma data válida.' : null;
 }
 
-export default function AddVisitedPlaceScreen({ navigation }) {
+export default function AddVisitedPlaceScreen({ navigation, route }) {
   const { theme } = useTheme();
-  const [name, setName] = useState('');
-  const [city, setCity] = useState('');
-  const [state, setState] = useState('');
-  const [country, setCountry] = useState('');
-  const [date, setDate] = useState('');
-  const [rating, setRating] = useState(0);
-  const [notes, setNotes] = useState('');
+  const place = route.params?.place;
+  const isEditing = Boolean(place);
+  const initialRating = Number(place?.rating);
+  const [name, setName] = useState(place?.name ?? '');
+  const [city, setCity] = useState(place?.city ?? '');
+  const [state, setState] = useState(place?.state ?? '');
+  const [country, setCountry] = useState(place?.country ?? '');
+  const [date, setDate] = useState(formatDateForInput(place?.date));
+  const [rating, setRating] = useState(
+    Number.isFinite(initialRating)
+      ? Math.max(0, Math.min(5, Math.round(initialRating)))
+      : 0
+  );
+  const [notes, setNotes] = useState(place?.ratingDescription ?? '');
   const [alert, setAlert] = useState(null);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
 
@@ -113,8 +130,10 @@ export default function AddVisitedPlaceScreen({ navigation }) {
 
     // TODO: enviar os dados preenchidos para a API.
     setAlert({
-      title: 'Salvamento indisponível',
-      message: 'A integração com a API será adicionada posteriormente.',
+      title: isEditing ? 'Edição indisponível' : 'Salvamento indisponível',
+      message: isEditing
+        ? 'A atualização pela API será adicionada posteriormente.'
+        : 'A integração com a API será adicionada posteriormente.',
     });
   };
 
@@ -154,7 +173,7 @@ export default function AddVisitedPlaceScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
         >
           <Text style={[styles.title, { color: theme.colors.text }]}>
-            Novo lugar
+            {isEditing ? 'Editar lugar' : 'Novo lugar'}
           </Text>
 
           <View style={styles.photosRow}>
@@ -172,16 +191,24 @@ export default function AddVisitedPlaceScreen({ navigation }) {
                 { borderColor: theme.colors.outline },
               ]}
             >
-              <Text style={[styles.photoIcon, { color: theme.colors.primary }]}>
-                ▧
-              </Text>
+              {place?.image ? (
+                <PlaceImage
+                  accessibilityLabel={`Foto de ${place.name}`}
+                  image={place.image}
+                  style={styles.photoPreview}
+                />
+              ) : (
+                <Text style={[styles.photoIcon, { color: theme.colors.primary }]}>
+                  ▧
+                </Text>
+              )}
               <Text style={[styles.photosLabel, { color: theme.colors.primary }]}>
                 Fotos
               </Text>
             </Pressable>
             <View style={styles.photosDescription}>
               <Text style={[styles.photosTitle, { color: theme.colors.text }]}>
-                Adicione suas fotos
+                {place?.image ? 'Foto atual' : 'Adicione suas fotos'}
               </Text>
               <Text style={[styles.photosHint, { color: theme.colors.muted }]}>
                 Até 10 fotos · opcional
@@ -283,7 +310,7 @@ export default function AddVisitedPlaceScreen({ navigation }) {
           <PrimaryButton
             onPress={handleSave}
             style={styles.saveButton}
-            title="Salvar"
+            title={isEditing ? 'Salvar alterações' : 'Salvar'}
           />
           {hasValidationErrors ? (
             <Text style={[styles.formError, { color: theme.colors.error }]}>
@@ -362,6 +389,12 @@ const styles = StyleSheet.create({
   photoIcon: {
     fontSize: 26,
     lineHeight: 30,
+  },
+  photoPreview: {
+    borderRadius: 8,
+    height: 40,
+    marginBottom: 2,
+    width: 40,
   },
   photosLabel: {
     fontSize: 12,

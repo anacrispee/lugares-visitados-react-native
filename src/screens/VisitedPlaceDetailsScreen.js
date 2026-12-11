@@ -9,6 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
+import ConfirmationDialog from '../components/ConfirmationDialog';
 import PlaceImage from '../components/PlaceImage';
 import useTheme from '../theme/useTheme';
 
@@ -29,7 +30,17 @@ export default function VisitedPlaceDetailsScreen({ navigation, route }) {
   const { theme } = useTheme();
   const place = route.params?.place;
   const [menuVisible, setMenuVisible] = useState(false);
+  const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
+  const [feedbackMessage, setFeedbackMessage] = useState(
+    'Lugar salvo no seu diário'
+  );
   // TODO: buscar o registro pela API usando o placeId recebido pela rota.
+
+  const handleConfirmDelete = () => {
+    setDeleteDialogVisible(false);
+    // TODO: excluir o lugar pela API e retornar à listagem.
+    setFeedbackMessage('A exclusão será conectada à API posteriormente.');
+  };
 
   const rating =
     place?.rating !== null && place?.rating !== undefined
@@ -183,7 +194,7 @@ export default function VisitedPlaceDetailsScreen({ navigation, route }) {
           style={[styles.savedMessage, { backgroundColor: theme.colors.text }]}
         >
           <Text style={[styles.savedMessageText, { color: theme.colors.surface }]}>
-            Lugar salvo no seu diário
+            {feedbackMessage}
           </Text>
         </View>
 
@@ -204,21 +215,45 @@ export default function VisitedPlaceDetailsScreen({ navigation, route }) {
                 },
               ]}
             >
-              <View accessibilityRole="menuitem" style={styles.menuItem}>
+              <Pressable
+                accessibilityRole="menuitem"
+                onPress={() => {
+                  setMenuVisible(false);
+                  navigation.navigate('AddVisitedPlaceScreen', { place });
+                }}
+                style={styles.menuItem}
+              >
                 <Text style={[styles.menuText, { color: theme.colors.text }]}>
                   Editar
                 </Text>
-              </View>
-              <View accessibilityRole="menuitem" style={styles.menuItem}>
+              </Pressable>
+              <Pressable
+                accessibilityRole="menuitem"
+                onPress={() => {
+                  setMenuVisible(false);
+                  setDeleteDialogVisible(true);
+                }}
+                style={styles.menuItem}
+              >
                 <Text style={[styles.menuText, { color: theme.colors.error }]}>
                   Excluir
                 </Text>
-              </View>
+              </Pressable>
             </View>
           </View>
         ) : null}
       </View>
 
+      <ConfirmationDialog
+        cancelLabel="Cancelar"
+        confirmLabel="Excluir"
+        destructive
+        message={`“${place?.name ?? 'Este lugar'}” e suas fotos serão removidos do diário. Esta ação não pode ser desfeita.`}
+        onCancel={() => setDeleteDialogVisible(false)}
+        onConfirm={handleConfirmDelete}
+        title="Excluir este lugar?"
+        visible={deleteDialogVisible}
+      />
     </SafeAreaView>
   );
 }
